@@ -219,11 +219,19 @@ MAX_WORKERS=20
 ```bash
 cd viewer
 
-# viewer/.env 설정
+# viewer/.env 설정 (viewer/.env.example 을 복사해 채운다: cp .env.example .env)
 DB_PASSWORD=<secure-password>
 JWT_SECRET=<secure-secret>
 ANTHROPIC_API_KEY=sk-ant-...
+# 모델 8개는 필수 — docker-compose.yml 이 `:?` 로 검사해 하나라도 없으면 기동 실패
 CHAT_MODEL=claude-sonnet-4-6
+INSIGHT_MODEL=claude-haiku-4-5-20251001
+CORRECTION_MODEL=gpt-5.4-mini
+LECTURE_GPT_MODEL=gpt-5.5
+LECTURE_NOTES_MODEL=claude-opus-4-7
+DOMAIN_KEYWORD_MODEL=gpt-4.1-nano
+DOMAIN_EMBEDDING_MODEL=text-embedding-3-small
+DOMAIN_DRAFT_MODEL=gpt-5.4
 
 # 빌드 및 실행
 docker compose up --build -d
