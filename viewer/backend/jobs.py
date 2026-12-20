@@ -184,8 +184,9 @@ async def upload_mp4(
         )
 
         if existing is not None:
-            # 캐시 hit — 임시 파일 폐기하고 기존 lecture 의 최신 job 반환.
-            tmp_path.unlink(missing_ok=True)
+            # 캐시 hit — 기존 lecture 의 최신 job 반환.
+            # 최신 job 이 실패/취소였다면 재업로드를 재시도로 보고 새 stt job 을 만든다
+            # (main 에서는 재업로드가 항상 새 job 이었으므로 그 동작을 유지).
             cached_job = await conn.fetchrow(
                 """
                 SELECT * FROM jobs
@@ -195,9 +196,11 @@ async def upload_mp4(
                 """,
                 user_uuid, existing["id"],
             )
-            if cached_job is not None:
+            if cached_job is not None and cached_job["status"] not in ("failed", "canceled"):
+                tmp_path.unlink(missing_ok=True)
                 return _row_to_response(cached_job)
-            # lectures 행은 있으나 jobs 가 비어있는 비정상 케이스 — fall through 해서 신규 처리
+            # 실패/취소된 job 이거나 jobs 가 비어있는 비정상 케이스 — 임시 파일을 유지한 채
+            # fall through 해서 신규 처리
 
         # 3) 신규 — 임시 파일을 결정적 경로로 이동 (이미 있으면 그대로 사용).
         if final_path.exists():
